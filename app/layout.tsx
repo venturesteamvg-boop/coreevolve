@@ -1,9 +1,21 @@
 import type { Metadata } from "next";
-import { Instrument_Serif, Inter, Geist } from "next/font/google";
+import {
+  Cormorant_Garamond,
+  Instrument_Serif,
+  Inter,
+  Geist,
+} from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 
 const geist = Geist({subsets:['latin'],variable:'--font-sans'});
+
+const cormorantGaramond = Cormorant_Garamond({
+  variable: "--font-cormorant-garamond",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
 
 const instrumentSerif = Instrument_Serif({
   variable: "--font-instrument-serif",
@@ -20,7 +32,7 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: "CoreEvolve",
-  description: "Focus in a distracted world",
+  description: "Mental health stories, reflections, and resources.",
   icons: {
     icon: "/logo.png",
   },
@@ -32,8 +44,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={cn(instrumentSerif.variable, inter.variable, "font-sans", geist.variable)}>
-      <body className="min-h-screen antialiased">{children}</body>
+    <html
+      lang="en"
+      className={cn(
+        cormorantGaramond.variable,
+        instrumentSerif.variable,
+        inter.variable,
+        "font-sans",
+        geist.variable,
+      )}
+    >
+      <body className="min-h-screen bg-background text-foreground antialiased">
+        {children}
+      </body>
     </html>
   );
 }

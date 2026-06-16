@@ -11,6 +11,7 @@ const eslintConfig = defineConfig([
     ".next/**",
     "out/**",
     "build/**",
+    "codex-avatar-*.js",
     "next-env.d.ts",
   ]),
 ]);

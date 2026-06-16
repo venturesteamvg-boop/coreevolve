@@ -1,21 +1,35 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useActionState, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { login, signup } from "@/app/actions/auth";
 import { Component as SocialLoginIcons } from "@/components/ui/demo";
 
 export default function LoginPage() {
-  const [isSignUp, setIsSignUp] = useState(false);
+  return (
+    <Suspense fallback={null}>
+      <LoginForm />
+    </Suspense>
+  );
+}
+
+function LoginForm() {
+  const searchParams = useSearchParams();
+  const next = searchParams.get("next") ?? "/home";
+  const [isSignUp, setIsSignUp] = useState(searchParams.get("mode") === "signup");
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
+  const [loginState, loginAction, isLoginPending] = useActionState(login, {});
+  const [signupState, signupAction, isSignupPending] = useActionState(signup, {});
+  const authState = isSignUp ? signupState : loginState;
+  const isPending = isSignUp ? isSignupPending : isLoginPending;
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
     const trimmedUsername = username.trim();
     const trimmedEmail = email.trim();
     const trimmedPassword = password.trim();
@@ -26,14 +40,9 @@ export default function LoginPage() {
     setShowErrors(hasErrors);
 
     if (hasErrors) {
+      event.preventDefault();
       return;
     }
-
-    console.log(isSignUp ? "signup submit" : "login submit", {
-      username: isSignUp ? trimmedUsername : undefined,
-      email: trimmedEmail,
-      password: trimmedPassword,
-    });
   };
 
   return (
@@ -66,118 +75,137 @@ export default function LoginPage() {
             Back
           </Link>
           <div className="relative rounded-[18px] border border-white/20 bg-[linear-gradient(125deg,rgba(13,43,69,0.92)_0%,rgba(26,26,26,0.95)_57%,rgba(47,127,134,0.6)_100%)] p-8 text-white shadow-[0_20px_60px_rgba(0,0,0,0.45),inset_0_1px_rgba(255,255,255,0.25)] backdrop-blur-2xl sm:p-10">
-          <div className="pointer-events-none absolute inset-0 rounded-[18px] bg-gradient-to-br from-white/20 via-white/5 to-transparent" />
-          <div className="relative z-10">
-            <h1 className="mb-2 text-3xl font-normal tracking-wide text-white [font-family:var(--font-instrument-serif)]">
-              {isSignUp ? "Sign Up" : "Sign In"}
-            </h1>
-            <p className="mb-8 text-[13px] font-light text-[#C2A96A]">
-              {isSignUp
-                ? "Create your account to get started"
-                : "Keep it all together and you'll be fine"}
-            </p>
+            <div className="pointer-events-none absolute inset-0 rounded-[18px] bg-gradient-to-br from-white/20 via-white/5 to-transparent" />
+            <div className="relative z-10">
+              <h1 className="mb-2 text-3xl font-normal tracking-wide text-white [font-family:var(--font-instrument-serif)]">
+                {isSignUp ? "Sign Up" : "Sign In"}
+              </h1>
+              <p className="mb-8 text-[13px] font-light text-[#C2A96A]">
+                {isSignUp
+                  ? "Create your account to get started"
+                  : "Keep it all together and you'll be fine"}
+              </p>
 
-            <form className="flex flex-col" onSubmit={handleSubmit}>
-              {isSignUp ? (
+              <form
+                className="flex flex-col"
+                action={isSignUp ? signupAction : loginAction}
+                onSubmit={handleSubmit}
+              >
+                <input type="hidden" name="next" value={next} />
+                {isSignUp ? (
+                  <div className="relative mb-3">
+                    <input
+                      name="username"
+                      value={username}
+                      onChange={(event) => setUsername(event.target.value)}
+                      type="text"
+                      placeholder="Username"
+                      className="h-11 w-full rounded-[4px] border border-white/20 bg-transparent px-4 text-[13px] font-mono text-white placeholder:text-white/50 focus:border-white/60 focus:outline-none transition-colors"
+                    />
+                    {showErrors && !username.trim() ? (
+                      <p className="mt-2 text-xs text-pink-200">
+                        Username is required.
+                      </p>
+                    ) : null}
+                  </div>
+                ) : null}
+
                 <div className="relative mb-3">
                   <input
-                    value={username}
-                    onChange={(event) => setUsername(event.target.value)}
-                    type="text"
-                    placeholder="Username"
+                    name="email"
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    type="email"
+                    placeholder="Email"
                     className="h-11 w-full rounded-[4px] border border-white/20 bg-transparent px-4 text-[13px] font-mono text-white placeholder:text-white/50 focus:border-white/60 focus:outline-none transition-colors"
                   />
-                  {showErrors && !username.trim() ? (
-                    <p className="mt-2 text-xs text-pink-200">Username is required.</p>
+                  {showErrors && !email.trim() ? (
+                    <p className="mt-2 text-xs text-pink-200">Email is required.</p>
                   ) : null}
                 </div>
-              ) : null}
 
-              <div className="relative mb-3">
-                <input
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  type="text"
-                  placeholder={isSignUp ? "Email" : "Email or Phone"}
-                  className="h-11 w-full rounded-[4px] border border-white/20 bg-transparent px-4 text-[13px] font-mono text-white placeholder:text-white/50 focus:border-white/60 focus:outline-none transition-colors"
-                />
-                {showErrors && !email.trim() ? (
-                  <p className="mt-2 text-xs text-pink-200">Email is required.</p>
-                ) : null}
-              </div>
-
-              <div className="relative mb-3">
-                <input
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  type={showPassword ? "text" : "password"}
-                  placeholder="Password"
-                  className="h-11 w-full rounded-[4px] border border-white/20 bg-transparent pl-4 pr-16 text-[13px] font-mono text-white placeholder:text-white/50 focus:border-white/60 focus:outline-none transition-colors"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-[13px] font-mono text-white/60 transition-colors hover:text-white focus:outline-none"
-                >
-                  {showPassword ? "Hide" : "Show"}
-                </button>
-                {showErrors && !password.trim() ? (
-                  <p className="mt-2 text-xs text-pink-200">Password is required.</p>
-                ) : null}
-              </div>
-
-              {!isSignUp ? (
-                <div className="mb-6 mt-1 flex justify-start">
-                  <a
-                    href="#"
-                    className="text-[13px] text-white/60 transition-colors hover:text-white"
+                <div className="relative mb-3">
+                  <input
+                    name="password"
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Password"
+                    className="h-11 w-full rounded-[4px] border border-white/20 bg-transparent pl-4 pr-16 text-[13px] font-mono text-white placeholder:text-white/50 focus:border-white/60 focus:outline-none transition-colors"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-[13px] font-mono text-white/60 transition-colors hover:text-white focus:outline-none"
                   >
-                    Forgot Password
-                  </a>
+                    {showPassword ? "Hide" : "Show"}
+                  </button>
+                  {showErrors && !password.trim() ? (
+                    <p className="mt-2 text-xs text-pink-200">
+                      Password is required.
+                    </p>
+                  ) : null}
                 </div>
-              ) : (
-                <div className="mb-6 mt-1" />
-              )}
 
-              <button
-                type="submit"
-                className="h-11 w-full rounded-[4px] bg-[#C2A96A] text-sm font-medium text-[#1A1A1A] transition-opacity hover:opacity-90"
-              >
-                {isSignUp ? "Sign Up" : "Sign In"}
-              </button>
-            </form>
+                {!isSignUp ? (
+                  <div className="mb-6 mt-1 flex justify-start">
+                    <a
+                      href="#"
+                      className="text-[13px] text-white/60 transition-colors hover:text-white"
+                    >
+                      Forgot Password
+                    </a>
+                  </div>
+                ) : (
+                  <div className="mb-6 mt-1" />
+                )}
 
-            <div className="my-6 flex items-center gap-4">
-              <div className="h-px flex-1 bg-white/15" />
-              <span className="text-[13px] text-white/60">or</span>
-              <div className="h-px flex-1 bg-white/15" />
-            </div>
+                {authState.error ? (
+                  <p className="mb-4 rounded-[4px] border border-pink-200/30 bg-pink-950/30 px-3 py-2 text-xs leading-5 text-pink-100">
+                    {authState.error}
+                  </p>
+                ) : null}
 
-            <div className="text-center">
-              <p className="text-[13px] font-mono text-white/70">
-                {isSignUp ? "Sign up using:" : "Sign in using:"}
-              </p>
-              <div className="mt-3 flex justify-center">
-                <SocialLoginIcons />
-              </div>
-            </div>
-
-            <div className="mt-8 text-center">
-              <p className="text-[13px] font-mono text-white/70">
-                {isSignUp ? "Already have an account?" : "New to coreevolve?"}
                 <button
-                  type="button"
-                  onClick={() => setIsSignUp((prev) => !prev)}
-                  className="ml-1 font-medium text-[#C2A96A] transition-colors hover:text-[#D7C07E]"
+                  type="submit"
+                  disabled={isPending}
+                  className="h-11 w-full rounded-[4px] bg-[#C2A96A] text-sm font-medium text-[#1A1A1A] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-70"
                 >
-                  {isSignUp ? "Sign In" : "Join Now"}
+                  {isPending ? "Please wait..." : isSignUp ? "Sign Up" : "Sign In"}
                 </button>
-              </p>
+              </form>
+
+              <div className="my-6 flex items-center gap-4">
+                <div className="h-px flex-1 bg-white/15" />
+                <span className="text-[13px] text-white/60">or</span>
+                <div className="h-px flex-1 bg-white/15" />
+              </div>
+
+              <div className="text-center">
+                <p className="text-[13px] font-mono text-white/70">
+                  {isSignUp ? "Sign up using:" : "Sign in using:"}
+                </p>
+                <div className="mt-3 flex justify-center">
+                  <SocialLoginIcons next={next} />
+                </div>
+              </div>
+
+              <div className="mt-8 text-center">
+                <p className="text-[13px] font-mono text-white/70">
+                  {isSignUp ? "Already have an account?" : "New to coreevolve?"}
+                  <button
+                    type="button"
+                    onClick={() => setIsSignUp((prev) => !prev)}
+                    className="ml-1 font-medium text-[#C2A96A] transition-colors hover:text-[#D7C07E]"
+                  >
+                    {isSignUp ? "Sign In" : "Join Now"}
+                  </button>
+                </p>
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
     </section>
   );
 }

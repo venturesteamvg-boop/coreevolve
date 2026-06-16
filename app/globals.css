@@ -70,6 +70,161 @@ body {
   font-family: var(--font-inter), sans-serif;
 }
 
+.ProseMirror p.is-editor-empty:first-child::before {
+  color: var(--muted-foreground);
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+
+.ProseMirror ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+
+.ProseMirror h2 {
+  font-size: 1.5rem;
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.story-editor .ProseMirror h2 {
+  margin: 1.5rem 0 0.75rem;
+  font-family: var(--font-cormorant-garamond), serif;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.story-editor .ProseMirror h1 {
+  margin: 1.75rem 0 0.9rem;
+  font-family: var(--font-cormorant-garamond), serif;
+  font-size: 2.75rem;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: 0;
+}
+
+.story-editor .ProseMirror blockquote {
+  margin: 1.5rem 0;
+  border-left: 3px solid #242424;
+  padding-left: 1rem;
+  color: #6b6b6b;
+}
+
+.story-editor .ProseMirror ul {
+  margin: 1rem 0;
+  list-style: disc;
+  padding-left: 1.5rem;
+}
+
+.story-editor .ProseMirror a {
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.story-editor .ProseMirror img {
+  margin: 1.5rem 0;
+  max-width: 100%;
+}
+
+.story-editor .ProseMirror pre {
+  margin: 1.5rem 0;
+  min-height: 9rem;
+  border: 1px solid #6b6b6b;
+  border-radius: 4px;
+  background: #fbfbfb;
+  padding: 3rem 1.25rem 1.25rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 1rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  position: relative;
+}
+
+.story-editor .ProseMirror pre::before {
+  content: "Auto (TypeScript)⌄";
+  position: absolute;
+  left: 1.25rem;
+  top: 1rem;
+  color: #242424;
+  font-size: 1rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.story-editor .ProseMirror pre code {
+  color: #242424;
+}
+
+.story-editor .hljs-keyword,
+.story-editor .hljs-built_in {
+  color: #8b1a8b;
+}
+
+.story-editor .hljs-string,
+.story-editor .hljs-template-string {
+  color: #1a7f37;
+}
+
+.story-editor .hljs-number,
+.story-editor .hljs-literal {
+  color: #0b5cad;
+}
+
+.story-editor .hljs-title,
+.story-editor .hljs-function {
+  color: #7a4f00;
+}
+
+.story-editor .hljs-comment {
+  color: #6b6b6b;
+  font-style: italic;
+}
+
+.story-video-embed video {
+  margin: 1.5rem 0;
+  width: 100%;
+  background: #f2f2f2;
+}
+
+.story-embed-card {
+  margin: 1.5rem 0;
+  border: 1px solid #e6e6e6;
+  border-radius: 4px;
+  padding: 1rem;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+  .story-editor .ProseMirror h1 {
+    font-size: 2.25rem;
+    line-height: 1.08;
+  }
+
+  .story-editor .ProseMirror h2 {
+    font-size: 1.75rem;
+  }
+
+  .story-editor .ProseMirror pre {
+    min-height: 7rem;
+    padding: 2.75rem 1rem 1rem;
+    font-size: 0.875rem;
+  }
+
+  .story-editor .ProseMirror pre::before {
+    left: 1rem;
+    font-size: 0.875rem;
+  }
+
+  .story-embed-card {
+    padding: 0.875rem;
+    font-size: 0.9375rem;
+  }
+}
+
 .watermark {
   position: absolute;
   z-index: 1;
@@ -286,4 +441,17 @@ body {
 
 html, body {
   overscroll-behavior: none;
+}
+
+.medium-shell {
+  --core-icon-accent: #008080;
+}
+
+.medium-shell svg.lucide:not([data-preserve-color="true"]) {
+  color: var(--core-icon-accent);
+}
+
+.medium-shell svg.lucide.fill-current:not([data-preserve-color="true"]),
+.medium-shell svg.lucide:not([fill="none"]):not([data-preserve-color="true"]) {
+  fill: var(--core-icon-accent);
 }
